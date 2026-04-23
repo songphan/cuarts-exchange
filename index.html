@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Outbound Exchange Programs · Faculty of Arts, Chulalongkorn University</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<style>
+  :root {
+    --chula-pink: #B30059;
+    --chula-pink-dark: #7A003C;
+    --chula-pink-light: #F8E5EE;
+    --chula-pink-50: #FDF4F8;
+    --ink: #1F1F24;
+    --ink-2: #4A4A55;
+    --ink-3: #7B7B86;
+    --line: #E4E4EA;
+    --line-2: #F1F1F5;
+    --bg: #FAFAFC;
+    --white: #FFFFFF;
+    --asia: #E59100;
+    --europe: #0077B6;
+    --ok: #2B8A3E;
+    --warn: #D9480F;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 2px rgba(20,20,30,.04), 0 4px 16px rgba(20,20,30,.06);
+    --shadow-lg: 0 4px 8px rgba(20,20,30,.06), 0 20px 40px rgba(20,20,30,.08);
+    --font: "Inter", "Helvetica Neue", "Arial", "Noto Sans Thai", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--chula-pink); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* ============ HEADER ============ */
+  header {
+    background: linear-gradient(135deg, var(--chula-pink) 0%, var(--chula-pink-dark) 100%);
+    color: var(--white);
+    padding: 22px 32px;
+    box-shadow: var(--shadow);
+  }
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .crest {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--chula-pink);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 18px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  .brand h1 {
+    font-size: 18px;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .brand p {
+    font-size: 13px;
+    opacity: 0.85;
+    margin: 2px 0 0 0;
+  }
+  .header-actions {
+    display: flex; gap: 10px;
+    font-size: 13px;
+  }
+  .pill {
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.25);
+    padding: 6px 12px;
+    border-radius: 999px;
+    color: var(--white);
+    font-weight: 500;
+  }
+
+  /* ============ HERO / TITLE ============ */
+  .hero {
+    max-width: 1400px;
+    margin: 28px auto 0;
+    padding: 0 32px;
+  }
+  .hero h2 {
+    margin: 0 0 6px 0;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .hero p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 15px;
+    max-width: 760px;
+  }
+
+  /* ============ MAP ============ */
+  .map-wrap {
+    max-width: 1400px;
+    margin: 20px auto 0;
+    padding: 0 32px;
+  }
+  #map {
+    height: 380px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    background: var(--white);
+  }
+  .map-legend {
+    display: flex;
+    gap: 18px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .legend-item {
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .legend-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid var(--white);
+    box-shadow: 0 0 0 1px rgba(0,0,0,.15);
+  }
+  .dot-asia { background: var(--asia); }
+  .dot-europe { background: var(--europe); }
+
+  /* ============ LAYOUT ============ */
+  .layout {
+    max-width: 1400px;
+    margin: 24px auto 60px;
+    padding: 0 32px;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+  }
+
+  /* ============ FILTERS ============ */
+  aside.filters {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    height: fit-content;
+    position: sticky;
+    top: 20px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+  }
+  .filter-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .filter-header h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .clear-btn {
+    background: none;
+    border: none;
+    color: var(--chula-pink);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+  }
+  .clear-btn:hover { background: var(--chula-pink-light); }
+  .filter-group {
+    margin-bottom: 18px;
+  }
+  .filter-group h4 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0 0 8px 0;
+  }
+  .check {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 0;
+    font-size: 13.5px;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+  }
+  .check input {
+    width: 15px; height: 15px;
+    accent-color: var(--chula-pink);
+    cursor: pointer;
+  }
+  .check .count {
+    margin-left: auto;
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  .pill-group {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .pill-opt {
+    font-size: 12px;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    background: var(--white);
+    color: var(--ink-2);
+    transition: all 0.15s;
+  }
+  .pill-opt:hover { border-color: var(--chula-pink); color: var(--chula-pink); }
+  .pill-opt.active {
+    background: var(--chula-pink);
+    color: var(--white);
+    border-color: var(--chula-pink);
+  }
+
+  /* ============ TABLE AREA ============ */
+  main.content {
+    min-width: 0;
+  }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .result-count {
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .result-count strong { color: var(--ink); font-weight: 700; }
+  .view-toggle {
+    display: inline-flex;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .view-toggle button {
+    border: none;
+    background: none;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    cursor: pointer;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+  .view-toggle button.active {
+    background: var(--chula-pink);
+    color: var(--white);
+  }
+  .search-input {
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    width: 240px;
+    font-family: var(--font);
+  }
+  .search-input:focus {
+    outline: none;
+    border-color: var(--chula-pink);
+    box-shadow: 0 0 0 3px var(--chula-pink-light);
+  }
+
+  table.partners {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    font-size: 13.5px;
+  }
+  table.partners thead tr {
+    background: var(--chula-pink-50);
+  }
+  table.partners th {
+    text-align: left;
+    font-weight: 700;
+    padding: 12px 14px;
+    color: var(--ink);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 2px solid var(--line);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  table.partners th:hover { color: var(--chula-pink); }
+  table.partners td {
+    padding: 14px;
+    border-bottom: 1px solid var(--line-2);
+    vertical-align: top;
+  }
+  table.partners tr.partner-row {
+    transition: background-color 0.15s;
+  }
+  table.partners tr.partner-row:hover {
+    background: var(--chula-pink-50);
+    cursor: pointer;
+  }
+  table.partners tr.partner-row.expanded {
+    background: var(--chula-pink-50);
+  }
+  .p-name {
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 14px;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .p-city {
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .region-chip {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .chip-asia { background: #FFF1DB; color: var(--asia); }
+  .chip-europe { background: #D6EEFB; color: var(--europe); }
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    background: var(--line-2);
+    color: var(--ink-2);
+    border-radius: 4px;
+    margin: 2px 3px 2px 0;
+    font-weight: 500;
+  }
+  .tag-good { background: #DFF3E4; color: var(--ok); }
+  .tag-warn { background: #FEECDD; color: var(--warn); }
+  .expand-icon {
+    color: var(--ink-3);
+    font-size: 12px;
+    margin-left: 6px;
+    transition: transform 0.15s;
+  }
+  tr.expanded .expand-icon { transform: rotate(90deg); color: var(--chula-pink); }
+
+  /* Detail row */
+  tr.detail {
+    background: var(--chula-pink-50) !important;
+  }
+  tr.detail td {
+    padding: 20px 28px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+  }
+  .detail-block h5 {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--chula-pink-dark);
+    letter-spacing: 0.5px;
+    margin: 0 0 6px 0;
+  }
+  .detail-block p, .detail-block ul {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .detail-block ul { padding-left: 18px; }
+  .detail-block .muted {
+    color: var(--ink-3);
+    font-style: italic;
+    font-size: 12.5px;
+  }
+  .source-bar {
+    grid-column: 1 / -1;
+    display: flex; flex-wrap: wrap; gap: 10px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .source-bar b { color: var(--ink-2); font-weight: 600; }
+  .link-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px;
+    background: var(--white);
+    color: var(--chula-pink);
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .link-btn:hover {
+    background: var(--chula-pink);
+    color: var(--white);
+    border-color: var(--chula-pink);
+    text-decoration: none;
+  }
+
+  
+  /* Collapsible filter groups */
+  details.filter-group {
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--line-2);
+    padding-bottom: 10px;
+  }
+  details.filter-group:last-of-type { border-bottom: none; }
+  details.filter-group > summary {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 6px 0;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+  }
+  details.filter-group > summary::-webkit-details-marker { display: none; }
+  details.filter-group > summary::after {
+    content: "+";
+    font-size: 16px;
+    color: var(--ink-3);
+    font-weight: 400;
+    transition: transform 0.15s;
+  }
+  details.filter-group[open] > summary::after { content: "−"; color: var(--chula-pink); }
+  details.filter-group > summary:hover { color: var(--chula-pink); }
+  details.filter-group > summary .badge {
+    background: var(--chula-pink);
+    color: var(--white);
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    margin-left: 6px;
+    font-weight: 600;
+  }
+  details.filter-group > .group-body {
+    margin-top: 8px;
+  }
+
+  /* Source document icon link */
+  .doc-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--chula-pink);
+    background: var(--chula-pink-light);
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .doc-link:hover {
+    background: var(--chula-pink);
+    color: var(--white);
+    text-decoration: none;
+  }
+  .doc-link .doc-icon {
+    width: 14px; height: 14px;
+    flex-shrink: 0;
+  }
+  td.doc-cell { text-align: center; padding: 10px 8px !important; }
+
+  /* Leaflet tooltip overrides */
+  .leaflet-popup-content-wrapper {
+    border-radius: var(--radius-sm);
+  }
+  .leaflet-popup-content {
+    font-family: var(--font);
+    font-size: 13px;
+    margin: 12px 14px;
+    line-height: 1.5;
+  }
+  .popup-title {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--chula-pink-dark);
+    margin-bottom: 2px;
+  }
+  .popup-meta {
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-bottom: 6px;
+  }
+  .popup-tags { margin-top: 6px; }
+
+  .empty-state {
+    padding: 40px;
+    text-align: center;
+    color: var(--ink-3);
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px dashed var(--line);
+  }
+
+  .mockup-banner {
+    background: #FFF8E1;
+    border: 1px solid #F4D58D;
+    color: #7A4A00;
+    font-size: 12.5px;
+    padding: 8px 16px;
+    text-align: center;
+  }
+
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    aside.filters { position: static; max-height: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mockup-banner">Public preview · Academic Year 2026 / 2027 · Data compiled from partner fact sheets. Full fact sheets are available from the Faculty of Arts Office of International Affairs.</div>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="crest">CU</div>
+      <div>
+        <h1>Outbound Exchange Programs</h1>
+        <p>Faculty of Arts · Chulalongkorn University</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="pill">Academic Year 2026 / 2027</span>
+      <span class="pill">10 Partner Institutions</span>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <h2>Find your exchange destination</h2>
+  <p>Explore current partner institutions with which the Faculty of Arts has active outbound exchange agreements. Use the map and filters to find programs that match your discipline, language skills, and academic standing.</p>
+</section>
+
+<section class="map-wrap">
+  <div id="map"></div>
+  <div class="map-legend">
+    <span class="legend-item"><span class="legend-dot dot-asia"></span> Asia (5 institutions)</span>
+    <span class="legend-item"><span class="legend-dot dot-europe"></span> Europe (5 institutions)</span>
+    <span class="legend-item" style="margin-left:auto;color:var(--ink-3);">Click a pin to see a summary · Click a row below to expand full details</span>
+  </div>
+</section>
+
+<div class="layout">
+
+  <aside class="filters">
+        <div class="filter-header">
+      <h3>Filter by</h3>
+      <button class="clear-btn" id="clearFilters">Clear all</button>
+    </div>
+
+    <details class="filter-group" open>
+      <summary>Region <span class="count-indicator" data-indicator="region"></span></summary>
+      <div class="group-body" id="filter-region">
+        <label class="check"><input type="checkbox" value="Asia" data-filter="region" /> Asia <span class="count">5</span></label>
+        <label class="check"><input type="checkbox" value="Europe" data-filter="region" /> Europe <span class="count">5</span></label>
+      </div>
+    </details>
+
+    <details class="filter-group" open>
+      <summary>Quick filters <span class="count-indicator" data-indicator="quick"></span></summary>
+      <div class="group-body">
+        <div style="font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.4px;margin:4px 0 4px;font-weight:600;">Study period</div>
+        <div class="pill-group" id="filter-period">
+          <button class="pill-opt" data-filter="period" data-val="Fall">Fall</button>
+          <button class="pill-opt" data-filter="period" data-val="Spring">Spring</button>
+        </div>
+        <div style="font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.4px;margin:10px 0 4px;font-weight:600;">Level of study</div>
+        <div class="pill-group" id="filter-level">
+          <button class="pill-opt" data-filter="level" data-val="Bachelor">Bachelor</button>
+          <button class="pill-opt" data-filter="level" data-val="Master">Master</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="filter-group">
+      <summary>Country <span class="count-indicator" data-indicator="country"></span></summary>
+      <div class="group-body" id="filter-country"></div>
+    </details>
+
+    <details class="filter-group">
+      <summary>Discipline <span class="count-indicator" data-indicator="discipline"></span></summary>
+      <div class="group-body" id="filter-discipline"></div>
+    </details>
+
+    <details class="filter-group">
+      <summary>Academic requirements <span class="count-indicator" data-indicator="req"></span></summary>
+      <div class="group-body">
+        <div style="font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.4px;margin:4px 0 4px;font-weight:600;">Minimum GPA</div>
+        <div class="pill-group" id="filter-gpa">
+          <button class="pill-opt" data-filter="gpa" data-val="any">Any</button>
+          <button class="pill-opt" data-filter="gpa" data-val="2.5">≤ 2.5</button>
+          <button class="pill-opt" data-filter="gpa" data-val="3.0">≤ 3.0</button>
+        </div>
+        <div style="font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.4px;margin:10px 0 4px;font-weight:600;">English (IELTS)</div>
+        <div class="pill-group" id="filter-english">
+          <button class="pill-opt" data-filter="english" data-val="any">Any</button>
+          <button class="pill-opt" data-filter="english" data-val="5.0">≥ 5.0</button>
+          <button class="pill-opt" data-filter="english" data-val="6.0">≥ 6.0</button>
+          <button class="pill-opt" data-filter="english" data-val="6.5">≥ 6.5</button>
+        </div>
+        <div style="font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.4px;margin:10px 0 4px;font-weight:600;">Year of study completed</div>
+        <div class="pill-group" id="filter-year">
+          <button class="pill-opt" data-filter="year" data-val="any">Any</button>
+          <button class="pill-opt" data-filter="year" data-val="1">≥ 1 sem.</button>
+          <button class="pill-opt" data-filter="year" data-val="2">≥ 1 year</button>
+          <button class="pill-opt" data-filter="year" data-val="4">≥ 2 years</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="filter-group">
+      <summary>Other conditions <span class="count-indicator" data-indicator="other"></span></summary>
+      <div class="group-body">
+        <label class="check"><input type="checkbox" data-filter="tuition" value="waived" /> Tuition waived</label>
+        <label class="check"><input type="checkbox" data-filter="housing" value="available" /> Campus housing available</label>
+        <label class="check"><input type="checkbox" data-filter="factsheet" value="full" /> Has full fact sheet</label>
+      </div>
+    </details>
+
+
+  </aside>
+
+  <main class="content">
+    <div class="toolbar">
+      <div class="result-count">Showing <strong id="count">10</strong> of <strong>10</strong> partner institutions</div>
+      <input type="search" class="search-input" placeholder="Search by name, city, country…" id="searchInput" />
+    </div>
+
+    <table class="partners" id="partnersTable">
+      <thead>
+        <tr>
+          <th data-sort="name">Institution</th>
+          <th data-sort="country">Country</th>
+          <th>Region</th>
+          <th data-sort="period">Period</th>
+          <th data-sort="gpa">GPA</th>
+          <th>English</th>
+          <th>Disciplines</th>
+          <th>Level</th>
+          <th style="text-align:center;">Source</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div id="emptyState" class="empty-state" style="display:none;">
+      No institutions match your filters. Try clearing some selections.
+    </div>
+  </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const PARTNERS = [{"id": "ugm", "name": "Universitas Gadjah Mada", "short": "UGM", "country": "Indonesia", "country_code": "ID", "region": "Asia", "city": "Yogyakarta", "lat": -7.7713, "lng": 110.3778, "website": "https://ugm.ac.id/en/", "exchange_url": "https://oia.ugm.ac.id/", "levels": ["Bachelor", "Master"], "periods": ["Fall", "Spring"], "gpa_min": 3.0, "gpa_scale": 4.0, "year_min_semesters": 2, "english_required": true, "english_min": "IELTS 5.0 / TOEFL iBT 70 / TOEIC 500", "ielts_min": 5.0, "toefl_ibt_min": 70, "other_language": "Some courses taught in Indonesian", "disciplines": ["Business & Economics", "Social Sciences", "Law", "Psychology", "Humanities", "Natural Sciences", "Engineering", "Computer Science", "Agriculture", "Asian Studies"], "tuition_waived": true, "tuition_notes": "Free for exchange under agreement; INCULS program not waived", "housing_on_campus": true, "housing_off_campus": true, "monthly_cost_usd": "250 – 500", "nomination_deadline_fall": "20 March", "nomination_deadline_spring": "20 September", "application_deadline_fall": "20 May", "application_deadline_spring": "20 November", "credit_load": "10 – 18 credits", "restrictions": "Faculty of Medicine and Dentistry not open to exchange", "source_docs": ["Factsheet Fall 2627 - GEO FISIPOL UGM.pdf"], "has_full_factsheet": true}, {"id": "aoyama", "name": "Aoyama Gakuin University", "short": "Aoyama", "country": "Japan", "country_code": "JP", "region": "Asia", "city": "Tokyo", "lat": 35.6587, "lng": 139.7122, "website": "https://www.aoyama.ac.jp/en/", "exchange_url": "https://www.aoyama.ac.jp/en/academic/undergraduate/gsc_exchange/", "levels": ["Bachelor"], "periods": ["Fall", "Spring"], "gpa_min": null, "gpa_scale": 4.0, "year_min_semesters": null, "english_required": true, "english_min": "See partner website", "ielts_min": null, "toefl_ibt_min": null, "other_language": "Japanese recommended for some courses", "disciplines": ["Humanities", "Social Sciences", "Business & Economics"], "tuition_waived": true, "tuition_notes": "See partner website for details", "housing_on_campus": null, "housing_off_campus": null, "monthly_cost_usd": "See partner website", "nomination_deadline_fall": "See partner website", "nomination_deadline_spring": "See partner website", "application_deadline_fall": "See partner website", "application_deadline_spring": "See partner website", "credit_load": "See partner website", "restrictions": "Details to be confirmed via partner website", "source_docs": ["Program details_Aoyama Gakuin University.docx (link only)"], "has_full_factsheet": false}, {"id": "seinan", "name": "Seinan Gakuin University", "short": "Seinan", "country": "Japan", "country_code": "JP", "region": "Asia", "city": "Fukuoka", "lat": 33.5809, "lng": 130.3648, "website": "http://www.seinan-gu.ac.jp/eng/", "exchange_url": "https://www.seinan-gu.ac.jp/eng/study_abroad/exchange_students.html", "levels": ["Bachelor"], "periods": ["Fall", "Spring"], "gpa_min": null, "gpa_scale": 4.0, "year_min_semesters": null, "english_required": true, "english_min": "IELTS 6.0 / TOEFL ITP 550 / iBT 79", "ielts_min": 6.0, "toefl_ibt_min": 79, "other_language": "Regular Department requires JLPT N2+ Japanese", "disciplines": ["Humanities", "Social Sciences", "Asian Studies", "Business & Economics"], "tuition_waived": true, "tuition_notes": "Tuition waived under exchange agreement", "housing_on_campus": true, "housing_off_campus": true, "monthly_cost_usd": "500 – 700", "nomination_deadline_fall": "1 March", "nomination_deadline_spring": "15 September", "application_deadline_fall": "31 March", "application_deadline_spring": "30 September", "credit_load": "Minimum 14 credits", "restrictions": "International Division for non-JLPT students; Regular Department needs Japanese N2+", "source_docs": ["SGU_Fact_Sheet_2025-2026.pdf"], "has_full_factsheet": true}, {"id": "nus", "name": "National University of Singapore", "short": "NUS", "country": "Singapore", "country_code": "SG", "region": "Asia", "city": "Singapore", "lat": 1.2966, "lng": 103.7764, "website": "https://nus.edu.sg/", "exchange_url": "https://nus.edu.sg/gro/global-programmes/student-exchange/incoming-exchangers", "levels": ["Bachelor"], "periods": ["Fall", "Spring"], "gpa_min": null, "gpa_scale": 4.0, "year_min_semesters": null, "english_required": true, "english_min": "See partner website", "ielts_min": null, "toefl_ibt_min": null, "other_language": null, "disciplines": ["Humanities", "Social Sciences", "Business & Economics", "Natural Sciences", "Engineering", "Computer Science", "Law"], "tuition_waived": true, "tuition_notes": "See partner website", "housing_on_campus": null, "housing_off_campus": null, "monthly_cost_usd": "See partner website", "nomination_deadline_fall": "See partner website", "nomination_deadline_spring": "See partner website", "application_deadline_fall": "See partner website", "application_deadline_spring": "See partner website", "credit_load": "See partner website", "restrictions": "Details to be confirmed via NUS Global Relations Office", "source_docs": ["link only — NUS Global Relations website"], "has_full_factsheet": false}, {"id": "hufs", "name": "Hankuk University of Foreign Studies", "short": "HUFS", "country": "South Korea", "country_code": "KR", "region": "Asia", "city": "Seoul", "lat": 37.5963, "lng": 127.0584, "website": "https://www.hufs.ac.kr/", "exchange_url": "https://exchange.hufs.ac.kr/", "levels": ["Bachelor", "Master"], "periods": ["Fall", "Spring"], "gpa_min": 2.5, "gpa_scale": 4.0, "year_min_semesters": 1, "english_required": true, "english_min": "IELTS 6.0 / TOEFL iBT 80 / TOEIC 750", "ielts_min": 6.0, "toefl_ibt_min": 80, "other_language": "Korean TOPIK 3+ for Korean-taught courses", "disciplines": ["Humanities", "Social Sciences", "Asian Studies", "Business & Economics", "Languages"], "tuition_waived": true, "tuition_notes": "Exchange tuition waived; Intensive Korean waived for Korean/East Asian studies majors", "housing_on_campus": true, "housing_off_campus": true, "monthly_cost_usd": "600 – 900", "nomination_deadline_fall": "30 April", "nomination_deadline_spring": "30 October", "application_deadline_fall": "30 April", "application_deadline_spring": "30 October", "credit_load": "Max 20 credits per semester, min 1 course", "restrictions": "Law School (MA), Language & Diplomacy (BA), Language & Trade (BA), Communicative Languages (BA electives), College of Education closed. Business and Int'l Studies only in 2nd round registration.", "source_docs": ["2026-27 HUFS Inbound Factsheet.pdf"], "has_full_factsheet": true}, {"id": "aau", "name": "Anglo-American University", "short": "AAU", "country": "Czech Republic", "country_code": "CZ", "region": "Europe", "city": "Prague", "lat": 50.0874, "lng": 14.4062, "website": "https://www.aauni.edu/", "exchange_url": "https://www.aauni.edu/", "levels": ["Bachelor", "Master"], "periods": ["Fall", "Spring"], "gpa_min": null, "gpa_scale": 4.0, "year_min_semesters": null, "english_required": true, "english_min": "English B2 CEFR (no formal certificate required)", "ielts_min": null, "toefl_ibt_min": null, "other_language": null, "disciplines": ["Humanities", "Social Sciences", "Business & Economics", "International Relations", "Arts & Cultural Studies", "Law"], "tuition_waived": true, "tuition_notes": "No tuition; small art fee (~30–80 EUR) for some Arts classes", "housing_on_campus": true, "housing_off_campus": true, "monthly_cost_usd": "Affordable — top 10 in Europe", "nomination_deadline_fall": "31 May", "nomination_deadline_spring": "15 November", "application_deadline_fall": "31 May", "application_deadline_spring": "15 November", "credit_load": "18 – 30 ECTS (3 – 5 classes)", "restrictions": "None listed", "source_docs": ["AAU Information Sheet 2025-2026.pdf"], "has_full_factsheet": true}, {"id": "uhh", "name": "Universität Hamburg", "short": "UHH", "country": "Germany", "country_code": "DE", "region": "Europe", "city": "Hamburg", "lat": 53.5681, "lng": 9.996, "website": "https://www.uni-hamburg.de/en/", "exchange_url": "https://www.uni-hamburg.de/en-central-exchanges-incoming", "levels": ["Bachelor", "Master"], "periods": ["Fall", "Spring"], "gpa_min": null, "gpa_scale": 4.0, "year_min_semesters": null, "english_required": true, "english_min": "English B2 CEFR / IELTS 6.0 / TOEFL iBT 72", "ielts_min": 6.0, "toefl_ibt_min": 72, "other_language": "German B1 (B2 recommended) for German courses", "disciplines": ["Humanities", "Social Sciences", "Business & Economics", "Law", "Natural Sciences", "Engineering", "Arts & Cultural Studies", "European Studies"], "tuition_waived": true, "tuition_notes": "No tuition. Mandatory semester fee ~EUR 293 (includes public transport)", "housing_on_campus": true, "housing_off_campus": true, "monthly_cost_usd": "EUR 370 – 510 rent + EUR 500 – 700 living", "nomination_deadline_fall": "1 April (Winter)", "nomination_deadline_spring": "1 October (Summer)", "application_deadline_fall": "15 April", "application_deadline_spring": "15 October", "credit_load": "Variable; cross-faculty registration allowed", "restrictions": "Dentistry and Pharmacy closed. Medicine: 3 years prior study + German B1, nominate by 1 April only. Business faculties require matching home program.", "source_docs": ["UHH Fact sheet 10.2025.pdf"], "has_full_factsheet": true}, {"id": "cafoscari", "name": "Ca' Foscari University of Venice", "short": "Ca'Foscari", "country": "Italy", "country_code": "IT", "region": "Europe", "city": "Venice", "lat": 45.4322, "lng": 12.3265, "website": "https://www.unive.it/", "exchange_url": "https://www.unive.it/pag/33603/", "levels": ["Bachelor", "Master"], "periods": ["Fall", "Spring"], "gpa_min": null, "gpa_scale": 4.0, "year_min_semesters": null, "english_required": true, "english_min": "English B2 certificate required (not for native speakers)", "ielts_min": null, "toefl_ibt_min": null, "other_language": "Italian B2 required for Italian-taught courses", "disciplines": ["Humanities", "Asian Studies", "European Studies", "Business & Economics", "Natural Sciences", "Computer Science", "Arts & Cultural Studies", "Languages"], "tuition_waived": true, "tuition_notes": "No tuition for Erasmus+/SEMP/Overseas exchange students", "housing_on_campus": false, "housing_off_campus": true, "monthly_cost_usd": "800 – 1,200", "nomination_deadline_fall": "1 April", "nomination_deadline_spring": "1 October", "application_deadline_fall": "30 April", "application_deadline_spring": "30 October", "credit_load": "At least 70% of courses from student's field (Erasmus)", "restrictions": "Non-EU citizens must apply for study visa via Universitaly portal", "source_docs": ["infosheet_2025.pdf"], "has_full_factsheet": true}, {"id": "leiden", "name": "Leiden University (Faculty of Humanities)", "short": "Leiden", "country": "Netherlands", "country_code": "NL", "region": "Europe", "city": "Leiden", "lat": 52.1571, "lng": 4.485, "website": "https://www.universiteitleiden.nl/en", "exchange_url": "https://www.universiteitleiden.nl/en/education/other-modes-of-study/exchange", "levels": ["Bachelor", "Master"], "periods": ["Fall", "Spring"], "gpa_min": 3.0, "gpa_scale": 4.0, "year_min_semesters": 4, "english_required": true, "english_min": "IELTS 6.5 / TOEFL iBT 90 (Master C1 for some programmes)", "ielts_min": 6.5, "toefl_ibt_min": 90, "other_language": null, "disciplines": ["Humanities", "Asian Studies", "European Studies", "Arts & Cultural Studies", "Languages"], "tuition_waived": true, "tuition_notes": "Tuition waived under bilateral/Erasmus agreement", "housing_on_campus": true, "housing_off_campus": true, "monthly_cost_usd": "1,100 – 1,500", "nomination_deadline_fall": "1 March (Fall & Full Year)", "nomination_deadline_spring": "15 September", "application_deadline_fall": "1 April", "application_deadline_spring": "15 October", "credit_load": "As agreed in learning agreement", "restrictions": "Humanities faculty agreement; other faculties covered under respective agreements", "source_docs": ["Humanities Leiden University Info Sheet 2026-2027.pdf", "Leiden Nomination Instructions.pdf", "Application guidelines student.pdf"], "has_full_factsheet": true}, {"id": "ucp", "name": "Universidade Católica Portuguesa", "short": "UCP", "country": "Portugal", "country_code": "PT", "region": "Europe", "city": "Lisbon", "lat": 38.7384, "lng": -9.1537, "website": "https://www.ucp.pt/", "exchange_url": "https://fch.lisboa.ucp.pt/sobre-fch/servicos/programas-de-intercambio/incoming-students/undergraduate-study-program", "levels": ["Bachelor"], "periods": ["Fall", "Spring"], "gpa_min": null, "gpa_scale": 4.0, "year_min_semesters": null, "english_required": true, "english_min": "See partner website", "ielts_min": null, "toefl_ibt_min": null, "other_language": "Portuguese recommended for some courses", "disciplines": ["Humanities", "Social Sciences", "European Studies", "Arts & Cultural Studies"], "tuition_waived": true, "tuition_notes": "See partner website", "housing_on_campus": null, "housing_off_campus": null, "monthly_cost_usd": "See partner website", "nomination_deadline_fall": "See partner website", "nomination_deadline_spring": "See partner website", "application_deadline_fall": "See partner website", "application_deadline_spring": "See partner website", "credit_load": "See partner website", "restrictions": "Faculty of Human Sciences — details to be confirmed", "source_docs": ["Universidade Católica Portuguesa.docx (link only)"], "has_full_factsheet": false}];
+
+// Build discipline and country filter lists
+const allDisciplines = [...new Set(PARTNERS.flatMap(p => p.disciplines))].sort();
+const allCountries = [...new Set(PARTNERS.map(p => p.country))].sort();
+
+function buildCheckboxes(containerId, values, filterKey, counter) {
+  const c = document.getElementById(containerId);
+  c.innerHTML = values.map(v => {
+    const count = counter(v);
+    return `<label class="check"><input type="checkbox" value="${v}" data-filter="${filterKey}" /> ${v} <span class="count">${count}</span></label>`;
+  }).join('');
+}
+buildCheckboxes('filter-country', allCountries, 'country', v => PARTNERS.filter(p => p.country === v).length);
+buildCheckboxes('filter-discipline', allDisciplines, 'discipline', v => PARTNERS.filter(p => p.disciplines.includes(v)).length);
+
+// State
+let state = {
+  region: [], country: [], discipline: [],
+  period: null, level: null, gpa: null, english: null, year: null,
+  tuition: false, housing: false, factsheet: false,
+  search: '', sort: 'name', sortDir: 'asc'
+};
+
+// ============ MAP ============
+const map = L.map('map', { zoomControl: true, scrollWheelZoom: false }).setView([30, 70], 3);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/">CARTO</a>',
+  maxZoom: 18
+}).addTo(map);
+
+const markerLayer = L.layerGroup().addTo(map);
+
+function makeMarker(p) {
+  const color = p.region === 'Asia' ? '#E59100' : '#0077B6';
+  const icon = L.divIcon({
+    className: 'partner-pin',
+    html: `<div style="background:${color};width:20px;height:20px;border-radius:50%;border:3px solid white;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer;"></div>`,
+    iconSize: [20, 20],
+    iconAnchor: [10, 10]
+  });
+  const m = L.marker([p.lat, p.lng], { icon });
+  const disciplineTags = p.disciplines.slice(0, 3).map(d => `<span class="tag">${d}</span>`).join('');
+  const plus = p.disciplines.length > 3 ? `<span class="tag">+${p.disciplines.length - 3}</span>` : '';
+  m.bindPopup(`
+    <div class="popup-title">${p.name}</div>
+    <div class="popup-meta">${p.city}, ${p.country} · ${p.levels.join(' & ')}</div>
+    <div><b>English:</b> ${p.english_min}</div>
+    ${p.gpa_min ? `<div><b>GPA:</b> ≥ ${p.gpa_min}/${p.gpa_scale}</div>` : ''}
+    <div class="popup-tags">${disciplineTags}${plus}</div>
+    <div style="margin-top:8px;"><a href="${p.exchange_url}" target="_blank" rel="noopener">Visit partner page →</a></div>
+  `);
+  m.on('click', () => {
+    // Scroll to table row
+    const row = document.querySelector(`tr[data-id="${p.id}"]`);
+    if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  return m;
+}
+
+function renderMap(list) {
+  markerLayer.clearLayers();
+  list.forEach(p => makeMarker(p).addTo(markerLayer));
+  if (list.length > 0) {
+    const bounds = L.latLngBounds(list.map(p => [p.lat, p.lng]));
+    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 5 });
+  }
+}
+
+// ============ TABLE ============
+const tableBody = document.getElementById('tableBody');
+const countEl = document.getElementById('count');
+const emptyState = document.getElementById('emptyState');
+
+function renderTable(list) {
+  tableBody.innerHTML = '';
+  if (list.length === 0) {
+    document.getElementById('partnersTable').style.display = 'none';
+    emptyState.style.display = 'block';
+    return;
+  }
+  document.getElementById('partnersTable').style.display = '';
+  emptyState.style.display = 'none';
+
+  list.forEach(p => {
+    const tr = document.createElement('tr');
+    tr.className = 'partner-row';
+    tr.dataset.id = p.id;
+    const disciplineTags = p.disciplines.slice(0, 2).map(d => `<span class="tag">${d}</span>`).join('');
+    const plus = p.disciplines.length > 2 ? `<span class="tag">+${p.disciplines.length - 2}</span>` : '';
+    const regionClass = p.region === 'Asia' ? 'chip-asia' : 'chip-europe';
+    const gpaText = p.gpa_min ? `≥ ${p.gpa_min}` : '—';
+    const englishShort = p.ielts_min ? `IELTS ${p.ielts_min}` : (p.has_full_factsheet ? 'B2' : '—');
+
+    const linkIconSvg = '<svg class="doc-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z"/></svg>';
+    tr.innerHTML = `
+      <td>
+        <span class="p-name">${p.name} <span class="expand-icon">›</span></span>
+        <span class="p-city">${p.city}</span>
+      </td>
+      <td>${p.country}</td>
+      <td><span class="region-chip ${regionClass}">${p.region}</span></td>
+      <td>${p.periods.join(', ')}</td>
+      <td>${gpaText}</td>
+      <td>${englishShort}</td>
+      <td>${disciplineTags}${plus}</td>
+      <td>${p.levels.join(', ')}</td>
+      <td class="doc-cell"><a class="doc-link" href="${p.exchange_url}" target="_blank" rel="noopener" onclick="event.stopPropagation();" title="Open partner exchange page">${linkIconSvg}Partner</a></td>
+    `;
+    tr.addEventListener('click', () => toggleDetail(tr, p));
+    tableBody.appendChild(tr);
+  });
+  countEl.textContent = list.length;
+}
+
+function toggleDetail(row, p) {
+  const existing = row.nextElementSibling;
+  if (existing && existing.classList.contains('detail')) {
+    existing.remove();
+    row.classList.remove('expanded');
+    return;
+  }
+  // close others
+  document.querySelectorAll('tr.detail').forEach(r => r.remove());
+  document.querySelectorAll('tr.partner-row.expanded').forEach(r => r.classList.remove('expanded'));
+
+  row.classList.add('expanded');
+  const detail = document.createElement('tr');
+  detail.className = 'detail';
+  const td = document.createElement('td');
+  td.colSpan = 9;
+  const disciplineList = p.disciplines.map(d => `<span class="tag">${d}</span>`).join(' ');
+  const tuitionTag = p.tuition_waived ? '<span class="tag tag-good">Tuition waived</span>' : '<span class="tag tag-warn">Tuition required</span>';
+  const housingTag = p.housing_on_campus ? '<span class="tag tag-good">On-campus housing</span>' : (p.housing_on_campus === false ? '<span class="tag">Off-campus only</span>' : '<span class="tag">See website</span>');
+
+  td.innerHTML = `
+    <div class="detail-grid">
+      <div class="detail-block">
+        <h5>Overview</h5>
+        <p><b>${p.name}</b><br/>${p.city}, ${p.country}</p>
+        <p style="margin-top:6px;">${tuitionTag} ${housingTag}</p>
+      </div>
+
+      <div class="detail-block">
+        <h5>Eligibility</h5>
+        <ul>
+          <li>GPA: ${p.gpa_min ? '≥ ' + p.gpa_min + ' / ' + p.gpa_scale : 'Not specified in factsheet'}</li>
+          <li>Year of study: ${p.year_min_semesters ? '≥ ' + p.year_min_semesters + ' semester(s) completed' : 'Not specified'}</li>
+          <li>Level: ${p.levels.join(', ')}</li>
+        </ul>
+      </div>
+
+      <div class="detail-block">
+        <h5>Language requirement</h5>
+        <p><b>English:</b> ${p.english_min}</p>
+        ${p.other_language ? `<p style="margin-top:4px;"><b>Other:</b> ${p.other_language}</p>` : ''}
+      </div>
+
+      <div class="detail-block">
+        <h5>Periods & credit load</h5>
+        <p><b>Offered:</b> ${p.periods.join(', ')}</p>
+        <p><b>Credit load:</b> ${p.credit_load}</p>
+      </div>
+
+      <div class="detail-block">
+        <h5>Key deadlines</h5>
+        <ul>
+          <li>Fall nomination: ${p.nomination_deadline_fall}</li>
+          <li>Fall application: ${p.application_deadline_fall}</li>
+          <li>Spring nomination: ${p.nomination_deadline_spring}</li>
+          <li>Spring application: ${p.application_deadline_spring}</li>
+        </ul>
+      </div>
+
+      <div class="detail-block">
+        <h5>Cost & housing</h5>
+        <p><b>Monthly living (est.):</b> ${p.monthly_cost_usd}</p>
+        <p style="margin-top:4px;"><b>Tuition:</b> ${p.tuition_notes}</p>
+      </div>
+
+      <div class="detail-block">
+        <h5>Available disciplines</h5>
+        <p>${disciplineList}</p>
+      </div>
+
+      <div class="detail-block">
+        <h5>Restrictions / notes</h5>
+        <p>${p.restrictions || '—'}</p>
+      </div>
+
+      <div class="source-bar">
+        <span><b>Reference fact sheet:</b> ${p.source_docs.join(', ')} <span style="color:var(--ink-3);font-style:italic;">(available from Faculty of Arts OIA)</span></span>
+        <span style="margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap;">
+          <a class="link-btn" href="${p.exchange_url}" target="_blank" rel="noopener">Partner exchange page ↗</a>
+          <a class="link-btn" href="${p.website}" target="_blank" rel="noopener">University website ↗</a>
+        </span>
+      </div>
+    </div>
+  `;
+  detail.appendChild(td);
+  row.parentNode.insertBefore(detail, row.nextSibling);
+}
+
+// ============ FILTERING ============
+function applyFilters() {
+  let list = PARTNERS.slice();
+
+  if (state.region.length) list = list.filter(p => state.region.includes(p.region));
+  if (state.country.length) list = list.filter(p => state.country.includes(p.country));
+  if (state.discipline.length) list = list.filter(p => state.discipline.some(d => p.disciplines.includes(d)));
+  if (state.period) list = list.filter(p => p.periods.includes(state.period));
+  if (state.level) list = list.filter(p => p.levels.includes(state.level));
+  if (state.gpa && state.gpa !== 'any') {
+    const max = parseFloat(state.gpa);
+    list = list.filter(p => p.gpa_min === null || p.gpa_min <= max);
+  }
+  if (state.english && state.english !== 'any') {
+    const min = parseFloat(state.english);
+    list = list.filter(p => p.ielts_min === null || p.ielts_min >= min);
+  }
+  if (state.year && state.year !== 'any') {
+    const min = parseInt(state.year);
+    list = list.filter(p => p.year_min_semesters === null || p.year_min_semesters <= min);
+  }
+  if (state.tuition) list = list.filter(p => p.tuition_waived);
+  if (state.housing) list = list.filter(p => p.housing_on_campus === true);
+  if (state.factsheet) list = list.filter(p => p.has_full_factsheet);
+  if (state.search) {
+    const q = state.search.toLowerCase();
+    list = list.filter(p =>
+      p.name.toLowerCase().includes(q) ||
+      p.country.toLowerCase().includes(q) ||
+      p.city.toLowerCase().includes(q) ||
+      p.disciplines.some(d => d.toLowerCase().includes(q))
+    );
+  }
+
+  // Sort
+  list.sort((a, b) => {
+    let av, bv;
+    switch (state.sort) {
+      case 'country': av = a.country; bv = b.country; break;
+      case 'period': av = a.periods.join(','); bv = b.periods.join(','); break;
+      case 'gpa': av = a.gpa_min || 0; bv = b.gpa_min || 0; break;
+      default: av = a.name; bv = b.name;
+    }
+    if (av < bv) return state.sortDir === 'asc' ? -1 : 1;
+    if (av > bv) return state.sortDir === 'asc' ? 1 : -1;
+    return 0;
+  });
+
+  // Update filter summary badges
+  const countQuick = (state.period ? 1 : 0) + (state.level ? 1 : 0);
+  const countReq = (state.gpa && state.gpa !== 'any' ? 1 : 0) + (state.english && state.english !== 'any' ? 1 : 0) + (state.year && state.year !== 'any' ? 1 : 0);
+  const countOther = (state.tuition ? 1 : 0) + (state.housing ? 1 : 0) + (state.factsheet ? 1 : 0);
+  const badges = {
+    region: state.region.length,
+    country: state.country.length,
+    discipline: state.discipline.length,
+    quick: countQuick,
+    req: countReq,
+    other: countOther
+  };
+  Object.entries(badges).forEach(([key, n]) => {
+    const el = document.querySelector(`[data-indicator="${key}"]`);
+    if (el) el.innerHTML = n > 0 ? `<span class=\"badge\">${n}</span>` : '';
+  });
+
+  renderTable(list);
+  renderMap(list);
+}
+
+// Event wiring
+document.querySelectorAll('input[type="checkbox"][data-filter]').forEach(cb => {
+  cb.addEventListener('change', (e) => {
+    const key = e.target.dataset.filter;
+    if (key === 'tuition' || key === 'housing' || key === 'factsheet') {
+      state[key] = e.target.checked;
+    } else {
+      if (e.target.checked) state[key].push(e.target.value);
+      else state[key] = state[key].filter(v => v !== e.target.value);
+    }
+    applyFilters();
+  });
+});
+
+document.querySelectorAll('.pill-opt').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    const key = e.target.dataset.filter;
+    const val = e.target.dataset.val;
+    // toggle behavior for pill groups
+    const group = e.target.parentNode;
+    const current = state[key];
+    if (current === val) {
+      state[key] = null;
+      e.target.classList.remove('active');
+    } else {
+      group.querySelectorAll('.pill-opt').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      state[key] = val;
+    }
+    applyFilters();
+  });
+});
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  state.search = e.target.value;
+  applyFilters();
+});
+
+document.querySelectorAll('th[data-sort]').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.sort;
+    if (state.sort === key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+    else { state.sort = key; state.sortDir = 'asc'; }
+    applyFilters();
+  });
+});
+
+document.getElementById('clearFilters').addEventListener('click', () => {
+  state = { region: [], country: [], discipline: [], period: null, level: null, gpa: null, english: null, year: null, tuition: false, housing: false, factsheet: false, search: '', sort: 'name', sortDir: 'asc' };
+  document.querySelectorAll('input[type="checkbox"][data-filter]').forEach(cb => cb.checked = false);
+  document.querySelectorAll('.pill-opt.active').forEach(b => b.classList.remove('active'));
+  document.getElementById('searchInput').value = '';
+  applyFilters();
+});
+
+// Initial render
+applyFilters();
+</script>
+
+<footer style="max-width:1400px;margin:0 auto 40px;padding:24px 32px;border-top:1px solid var(--line);color:var(--ink-3);font-size:12.5px;line-height:1.6;">
+  <p style="margin:0 0 6px 0;"><b style="color:var(--ink-2);">About this page.</b> A discovery tool for outbound exchange programs offered by the Faculty of Arts, Chulalongkorn University. Information on this page is compiled from partner fact sheets (AY 2026 / 2027) and is provided for planning purposes; always confirm current requirements directly with the partner institution before applying.</p>
+  <p style="margin:0;">Faculty of Arts · Chulalongkorn University · Bangkok, Thailand. For full fact sheets and nomination procedures, contact the Faculty of Arts Office of International Affairs.</p>
+</footer>
+
+</body>
+</html>

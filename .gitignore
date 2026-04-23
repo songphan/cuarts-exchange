@@ -1,0 +1,20 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local development
+*.log
+node_modules/
+
+# Partner fact sheets — keep OUT of the public repo
+Fact Sheet 2026/
+*.pdf
+*.docx
+!README.md
